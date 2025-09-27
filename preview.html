@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Mentor App Preview</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        h1 {
+            color: #8A2BE2;
+            margin-bottom: 30px;
+        }
+        .screens-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+        }
+        .screen {
+            width: 300px;
+            height: 600px;
+            background-color: #121212;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            position: relative;
+            border: 8px solid #333;
+        }
+        .screen-content {
+            padding: 20px;
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+        .screen-title {
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        /* Login Screen */
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .app-title {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+        .app-subtitle {
+            color: #AAAAAA;
+            font-size: 14px;
+            margin-bottom: 40px;
+        }
+        .input-field {
+            width: 100%;
+            height: 50px;
+            background-color: #1E1E1E;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            color: #AAAAAA;
+        }
+        .login-button {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #8A2BE2, #6A5ACD);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        .forgot-password {
+            color: #6A5ACD;
+            margin-top: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        /* Home Screen */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .app-name {
+            color: #8A2BE2;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+        .greeting {
+            margin-bottom: 25px;
+        }
+        .greeting-text {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .date-text {
+            color: #AAAAAA;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .status-text {
+            color: #6A5ACD;
+            font-size: 14px;
+        }
+        .action-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .action-card {
+            background-color: #1E1E1E;
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 120px;
+            height: 100px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        .card-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .card-title {
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .status-card {
+            background-color: #1E1E1E;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .status-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .status-card-title {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .status-card-text {
+            color: #AAAAAA;
+            font-size: 14px;
+        }
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background-color: #1E1E1E;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid #333;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        .nav-text {
+            color: #AAAAAA;
+            font-size: 12px;
+        }
+        .nav-active {
+            color: #8A2BE2;
+        }
+        
+        /* Attendance Screen */
+        .attendance-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .back-button {
+            color: white;
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        .header-title {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .scanner-container {
+            width: 220px;
+            height: 220px;
+            border: 3px solid #8A2BE2;
+            border-radius: 20px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .scanner-text {
+            color: white;
+            text-align: center;
+        }
+        .instruction-text {
+            color: #AAAAAA;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        
+        /* Success Screen */
+        .success-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+        .success-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+        .success-title {
+            color: #4CAF50;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .success-info {
+            color: #AAAAAA;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+        .success-time {
+            color: #AAAAAA;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+        .done-button {
+            background-color: #8A2BE2;
+            color: white;
+            font-weight: bold;
+            padding: 12px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        
+        /* Mentor Screen */
+        .recommendation-card {
+            background-color: #1E1E1E;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .recommendation-title {
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        .priority-badge {
+            background-color: #F44336;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+        .priority-medium {
+            background-color: #8A2BE2;
+        }
+        .priority-low {
+            background-color: #6A5ACD;
+        }
+        .recommendation-description {
+            color: #AAAAAA;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .time-text {
+            color: #8A2BE2;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .get-more-button {
+            background-color: #8A2BE2;
+            color: white;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        
+        /* Profile Screen */
+        .profile-card {
+            background-color: #1E1E1E;
+            border-radius: 20px;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .avatar-placeholder {
+            width: 100px;
+            height: 100px;
+            background-color: #333;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 40px;
+        }
+        .user-name {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .user-info {
+            color: #AAAAAA;
+            font-size: 14px;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #333;
+        }
+        .menu-icon {
+            font-size: 20px;
+            margin-right: 15px;
+        }
+        .menu-text {
+            color: white;
+            font-size: 16px;
+        }
+        .logout-button {
+            background-color: #F44336;
+            color: white;
+            font-weight: bold;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 30px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Synapse Mentor App Preview</h1>
+    
+    <div class="screens-container">
+        <!-- Login Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Login Screen</div>
+                <div class="login-form">
+                    <div class="app-title">SYNAPSE</div>
+                    <div class="app-subtitle">Your Academic Companion</div>
+                    
+                    <div class="input-field">Email / Username</div>
+                    <div class="input-field">Password</div>
+                    
+                    <div class="login-button">Login</div>
+                    <div class="forgot-password">Forgot Password?</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Home Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Home Screen</div>
+                
+                <div class="header">
+                    <div class="app-name">SYNAPSE</div>
+                    <div class="header-icons">
+                        <div>🔔</div>
+                        <div>👤</div>
+                    </div>
+                </div>
+                
+                <div class="greeting">
+                    <div class="greeting-text">Hi, Day Scholar 👋</div>
+                    <div class="date-text">Monday, August 7, 2023</div>
+                    <div class="status-text">Attendance Pending</div>
+                </div>
+                
+                <div class="action-cards">
+                    <div class="action-card">
+                        <div class="card-icon">📋</div>
+                        <div class="card-title">Mark Attendance</div>
+                    </div>
+                    <div class="action-card">
+                        <div class="card-icon">🧠</div>
+                        <div class="card-title">Synapse Mentor</div>
+                    </div>
+                </div>
+                
+                <div class="action-card" style="margin-bottom: 20px;">
+                    <div class="card-icon">📅</div>
+                    <div class="card-title">Time Table</div>
+                </div>
+                
+                <div class="status-card">
+                    <div class="status-card-header">
+                        <div class="status-card-title">Attendance Status</div>
+                        <div>❌</div>
+                    </div>
+                    <div class="status-card-text">Not marked yet</div>
+                </div>
+                
+                <div class="status-card">
+                    <div class="status-card-header">
+                        <div class="status-card-title">Recommendation</div>
+                        <div>💡</div>
+                    </div>
+                    <div class="status-card-text">Next free slot at 3 PM. Try reviewing Data Structures.</div>
+                </div>
+                
+                <div class="bottom-nav">
+                    <div class="nav-item">
+                        <div class="nav-icon nav-active">🏠</div>
+                        <div class="nav-text nav-active">Home</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">📋</div>
+                        <div class="nav-text">Attendance</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">🧠</div>
+                        <div class="nav-text">Mentor</div>
+                    </div>
+                    <div class="nav-item">
+                        <div class="nav-icon">👤</div>
+                        <div class="nav-text">Profile</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Attendance Screen</div>
+                
+                <div class="attendance-header">
+                    <div class="back-button">←</div>
+                    <div class="header-title">Mark Attendance</div>
+                </div>
+                
+                <div class="instruction-text">Align QR code to mark attendance</div>
+                
+                <div class="scanner-container">
+                    <div class="scanner-text">Scanning...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Attendance Success Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Attendance Success</div>
+                
+                <div class="success-container">
+                    <div class="success-icon">✅</div>
+                    <div class="success-title">Attendance Marked!</div>
+                    <div class="success-info">Successfully checked in to Data Structures class</div>
+                    <div class="success-time">10:15 AM</div>
+                    <div class="done-button">Done</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mentor Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Mentor Screen</div>
+                
+                <div class="header">
+                    <div class="header-title">Synapse Mentor</div>
+                </div>
+                
+                <div class="greeting" style="margin-bottom: 20px;">
+                    <div class="greeting-text" style="font-size: 20px;">Hello, Day Scholar</div>
+                    <div class="date-text">Here are your personalized recommendations</div>
+                </div>
+                
+                <div class="recommendation-card">
+                    <div class="recommendation-header">
+                        <div class="recommendation-title">Data Structures</div>
+                        <div class="priority-badge">High</div>
+                    </div>
+                    <div class="recommendation-description">Review binary trees and graph algorithms</div>
+                    <div class="time-text">30 minutes</div>
+                </div>
+                
+                <div class="recommendation-card">
+                    <div class="recommendation-header">
+                        <div class="recommendation-title">Database Systems</div>
+                        <div class="priority-badge priority-medium">Medium</div>
+                    </div>
+                    <div class="recommendation-description">Practice SQL queries and normalization</div>
+                    <div class="time-text">45 minutes</div>
+                </div>
+                
+                <div class="recommendation-card">
+                    <div class="recommendation-header">
+                        <div class="recommendation-title">Computer Networks</div>
+                        <div class="priority-badge priority-low">Low</div>
+                    </div>
+                    <div class="recommendation-description">Study TCP/IP protocols and routing algorithms</div>
+                    <div class="time-text">60 minutes</div>
+                </div>
+                
+                <div class="get-more-button">Get More Recommendations</div>
+            </div>
+        </div>
+        
+        <!-- Profile Screen -->
+        <div class="screen">
+            <div class="screen-content">
+                <div class="screen-title">Profile Screen</div>
+                
+                <div class="header">
+                    <div class="header-title">Profile</div>
+                </div>
+                
+                <div class="profile-card">
+                    <div class="avatar-placeholder">👤</div>
+                    <div class="user-name">Day Scholar</div>
+                    <div class="user-info">Computer Science • Year 3</div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-icon">📊</div>
+                    <div class="menu-text">Attendance Statistics</div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-icon">📝</div>
+                    <div class="menu-text">Academic Records</div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-icon">⚙️</div>
+                    <div class="menu-text">Settings</div>
+                </div>
+                
+                <div class="menu-item">
+                    <div class="menu-icon">❓</div>
+                    <div class="menu-text">Help & Support</div>
+                </div>
+                
+                <div class="logout-button">Logout</div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
