@@ -1,0 +1,169 @@
+<!-- index.html (Corrected Version) -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Classroom Unit</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+        }
+        #container {
+            text-align: center;
+            padding: 40px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        #qrcode {
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #status {
+            font-size: 1.2em;
+            color: #555;
+            height: 30px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="container">
+        <h1>Project Synapse - Classroom 101</h1>
+        <div id="status">Press "Start" to begin the attendance session.</div>
+        <div id="qrcode"></div>
+    </div>
+    
+    <button id="startBtn">Start Session & Broadcast Tone</button>
+
+    <!--
+      CORRECTION: Instead of a local file, we now use a reliable CDN link.
+      This ensures the qrcode.js library is always available.
+    -->
+    <script src="https://cdn.jsdelivr.net/gh/davidshimjs/qrcodejs/qrcode.min.js"></script>
+
+    <script>
+        // --- Configuration ---
+        const BACKEND_URL = "http://172.16.4.33:8000";
+        const ROOM_ID = "room101";
+        const ULTRASONIC_FREQUENCY = 19000; // 19kHz, inaudible to most adults
+        const REFRESH_INTERVAL_MS = 2000; // Ask for a new QR code every 2 seconds
+
+        // --- DOM Elements ---
+        const qrCodeElement = document.getElementById('qrcode');
+        const statusElement = document.getElementById('status');
+        const startBtn = document.getElementById('startBtn');
+
+        // --- Web Audio API Setup ---
+        let audioContext;
+        let oscillator;
+        let isBroadcasting = false;
+
+        // --- QRCode.js Setup ---
+        // Initialize the QRCode object once
+        const qrcode = new QRCode(qrCodeElement, {
+            text: "Initializing...",
+            width: 300,
+            height: 300,
+            colorDark : "#000000",
+            colorLight : "#ffffff",
+            correctLevel : QRCode.CorrectLevel.H
+        });
+
+        // --- Core Logic ---
+        let challengeInterval;
+
+        async function fetchNewChallenge() {
+            try {
+                const response = await fetch(`${BACKEND_URL}/challenge/${ROOM_ID}`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                qrcode.makeCode(data.nonce);
+                statusElement.textContent = `Broadcasting... (Nonce: ${data.nonce})`;
+                console.log(`New nonce received and displayed: ${data.nonce}`);
+
+            } catch (error) {
+                statusElement.textContent = "Error: Could not connect to backend.";
+                console.error("Failed to fetch challenge:", error);
+                stopSession();
+            }
+        }
+        
+        function startAudio() {
+            if (!audioContext) {
+                // For browser compatibility
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            oscillator = audioContext.createOscillator();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(ULTRASONIC_FREQUENCY, audioContext.currentTime);
+            oscillator.connect(audioContext.destination);
+            oscillator.start();
+            isBroadcasting = true;
+            console.log(`Started broadcasting ultrasonic tone at ${ULTRASONIC_FREQUENCY} Hz`);
+        }
+        
+        function stopAudio() {
+            if (oscillator) {
+                oscillator.stop();
+                oscillator.disconnect();
+                oscillator = null;
+            }
+            isBroadcasting = false;
+            console.log("Stopped ultrasonic broadcast.");
+        }
+        
+        function stopSession() {
+            clearInterval(challengeInterval);
+            stopAudio();
+            startBtn.textContent = 'Start Session & Broadcast Tone';
+            statusElement.textContent = 'Session stopped.';
+            qrcode.makeCode('Session Inactive');
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (!isBroadcasting) {
+                startAudio();
+                fetchNewChallenge(); 
+                challengeInterval = setInterval(fetchNewChallenge, REFRESH_INTERVAL_MS);
+                startBtn.textContent = 'Stop Session';
+            } else {
+                stopSession();
+            }
+        });
+    </script>
+</body>
+</html>
